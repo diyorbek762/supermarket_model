@@ -8,15 +8,16 @@ class Supermarket:
     def add_product(self, product):
         self.products.append(product)
         return "Product added!"
-    def remove_product(self, product):
-        if product in self.products:
-            self.products.remove(product)
+    def remove_product(self, index):
+        if index <= len(self.products) and not index <= 0:
+            self.products.remove(self.products[index-1])
             return "Product removed"
         else:
-            return "Not found in the product list!"
+            return "Invalid number!"
     def list_products(self):
-        for product in self.products:
-            print(f"{product.name}: {product.price}")
+        for index, product in enumerate(self.products, start=1):
+            print(f"{index}) {product.name}: {product.price} sum | {product.amount} {product.amount_type}")
+        return f"Total products: {len(self.products)}"
 
     def sell_product(self, product, quantity):
         if product.amount > 0 and product.amount >= quantity:

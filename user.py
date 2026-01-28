@@ -21,9 +21,9 @@ class Client(User):
         print("---Your basket---")
         total = 0
         for product, quantity in self.basket.items():
-            print(f"{product.name}: {quantity} * {product.price} = {product.price * quantity:.2f}")
+            print(f"{product.name}: {quantity} * {product.price} = {product.price * quantity:.2f} sum")
             total += product.price * quantity
-        return f"Total: {total:.2f}"
+        return f"Total: {total:.2f} sum"
     def deposit_to_balance(self, deposit_amount):
         if deposit_amount > 0:    
             self.balance += deposit_amount
