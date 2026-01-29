@@ -113,13 +113,23 @@ if current_user != None:
             print("4. Purchase")
             print("5. Deposit balance")
             print("6. Edit basket")
-            print("7. Exit")
+            print("7. View my balance")
+            print("8. Exit")
             user_action = input("Enter your option exactly as written or number: ")
             if user_action == "Show products" or user_action == "1":
                 my_supermarket.list_products()
             elif user_action == "Add to basket" or user_action == "2":
+                my_supermarket.list_products()
                 print("Adding to basket...")
                 p_name_sale = input("Please enter product name: ")
+                try:
+                    p_name_sale = int(p_name_sale)
+                except ValueError:
+                    p_name_sale = p_name_sale
+                else:
+                    if p_name_sale <= 0:
+                        print("Invalid number!")
+
                 try:
                     p_quantity_sale = int(input("Please enter the quantity: "))
                 except ValueError:
@@ -127,10 +137,11 @@ if current_user != None:
                     continue
                 found_product = False
                 result_str = ""
-                for product in my_supermarket.products:
-                    if p_name_sale == product.name:
+                for i, product in enumerate(my_supermarket.products):
+                    if p_name_sale == product.name or p_name_sale == i+1:
                         if product.amount >= p_quantity_sale:
                             print(current_user.add_to_basket(product, p_quantity_sale))
+                            product.amount -= p_quantity_sale
                         else:
                             print(f"Only {product.amount} left")
                         found_product = True
@@ -157,15 +168,26 @@ if current_user != None:
                     continue
                 print(current_user.deposit_to_balance(deposit_amount))
             elif user_action == "Edit basket" or user_action == "6":
-                current_basket = {name_in_basket : amount for name_in_basket, amount in current_user.basket.items()}
-                print(current_basket)
+                # current_basket = {name_in_basket : amount for name_in_basket, amount in current_user.basket.items()}
+                # print(current_basket)
+                counter = 1
+                for name_in_basket, amount in current_user.basket.items():
+                    print(f"{counter}) {name_in_basket.name} : {amount} {name_in_basket.amount_type}")
+                    counter += 1
                 to_edit_basket = input("What do you want to change(product/amount): ")
                 if to_edit_basket.lower() == "product":
                     product_to_remove = input("Please enter the product name to remove: ")
-                    if product_to_remove in current_user.basket:
-                        del current_user.basket[product_to_remove]
+                    # if product_to_remove in current_user.basket:
+                    found = False
+                    found_product = None
+                    for product in current_user.basket.keys():
+                        if product.name == product_to_remove:
+                            found_product = product
+                            found = True
+                    if found:
+                        del current_user.basket[found_product]
                         print("Product removed successfully from your basket!")
-                    else:
+                    elif not found:
                         print("Invalid product name!")
                 elif to_edit_basket.lower() == "amount":
                     try:
@@ -179,38 +201,43 @@ if current_user != None:
                     except ValueError:
                         print("Invalid amount!")
                     else:
-                        if name_amount_to_edit in current_user.basket:
-                            current_amount = current_user.basket.get(name_amount_to_edit)
-                            difference = current_amount - amount_to_edit
-                            found = False
-                            for product in my_supermarket.products:
-                                if product.name == name_amount_to_edit:
-                                    found = True
-                                    if difference > 0:
-                                        product.amount += difference
-                                        if amount_to_edit == 0:
-                                            del current_user.basket[name_amount_to_edit]
-                                            print(f"{name_amount_to_edit} removed from basket.")
-                                        else:
-                                            current_user.basket[name_amount_to_edit] = amount_to_edit
+                        for product_in_basket in current_user.basket.keys():
+                            if name_amount_to_edit == product_in_basket.name:
+                                current_amount = current_user.basket.get(product_in_basket)
+                                difference = current_amount - amount_to_edit
+                                found = False
+                                for product in my_supermarket.products:
+                                    if product.name == name_amount_to_edit:
+                                        found = True
+                                        if difference > 0:
+                                            product.amount += difference
+                                            if amount_to_edit == 0:
+                                                del current_user.basket[product_in_basket]
+                                                print(f"{name_amount_to_edit} removed from basket.")
+                                            else:
+                                                current_user.basket[product_in_basket] = amount_to_edit
+                                                print("Edited successfully")
+                                            break
+                                        elif difference < 0 and product.amount >= abs(difference):
+                                            product.amount -= abs(difference)
+                                            current_user.basket[product_in_basket] = amount_to_edit
                                             print("Edited successfully")
-                                        break
-                                    elif difference < 0 and product.amount >= abs(difference):
-                                        product.amount -= abs(difference)
-                                        current_user.basket[name_amount_to_edit] = amount_to_edit
-                                        print("Edited successfully")
-                                        break
-                                    elif difference < 0 and product.amount <= abs(difference):
-                                        print(f"Only {product.amount} left in the stock!")
-                                        break
-                                    else:
-                                        print("No need to change!")
-                                        break
-                            if not found:
-                                print(f"Sorry, {name_amount_to_edit} is not available in our supermarket.")
+                                            break
+                                        elif difference < 0 and product.amount <= abs(difference):
+                                            print(f"Only {product.amount} left in the stock!")
+                                            break
+                                        else:
+                                            print("No need to change!")
+                                            break
+                                if not found:
+                                    print(f"Sorry, {name_amount_to_edit} is not available in our supermarket.")
+                                break
                         else:
                             print("Invalid product name!")
-            elif user_action == "Exit" or user_action == "7":
+            elif user_action == "View my balance" or user_action == "7":
+                print(f"{current_user.view_balance()} sum")
+
+            elif user_action == "Exit" or user_action == "8":
                 print("Goodbye")
                 break
         

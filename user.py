@@ -27,7 +27,7 @@ class Client(User):
     def deposit_to_balance(self, deposit_amount):
         if deposit_amount > 0:    
             self.balance += deposit_amount
-            print(f"Balance updated to {self.balance}")
+            print(f"Balance updated to {self.balance} sum")
             return "You  can continue purchasing!"
         else:
             return "Invalid amount!"
@@ -36,7 +36,7 @@ class Client(User):
         for product, quantity in self.basket.items():
             total_price += product.price * quantity
         if self.balance >= total_price:
-            return f"After purchasing, You will have {self.balance - total_price} left!"
+            return f"After purchasing, You will have {self.balance - total_price} sum left!"
         else:
             return "Not enough in balance"
     def complete_purchase(self, supermarket):
@@ -49,9 +49,11 @@ class Client(User):
             for product_sale, quantity_sale in self.basket.items():
                 supermarket.sell_product(product_sale, quantity_sale)
             self.basket = {}
-            return f"Purchased successfully, {self.balance} left in your balance!"
+            return f"Purchased successfully, {self.balance} sum left in your balance!"
         else:
             return "Invalid balance"
+    def view_balance(self):
+        return self.balance
 
 class Admin(User):
     def __init__(self, username, password, user_type):
